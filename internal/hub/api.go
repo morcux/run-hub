@@ -58,7 +58,7 @@ func (ah *APIHandler) startTask(clientID, action, payload string, timeout time.D
 	requestID := newRequestID()
 	ah.store.Start(requestID, clientID, action, payload)
 	if err := conn.SendTask(requestID, action, payload, int64(timeout/time.Second)); err != nil {
-		ah.store.Fail(requestID, "failed to send task to worker")
+		ah.store.Fail(clientID, requestID, "failed to send task to worker")
 		return "", fmt.Errorf("send task: %w", err)
 	}
 	return requestID, nil

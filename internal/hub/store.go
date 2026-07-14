@@ -1,6 +1,7 @@
 package hub
 
 import (
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -76,12 +77,17 @@ func (s *TaskStore) Start(requestID, clientID, action, payload string) {
 	s.evictLocked()
 }
 
-func (s *TaskStore) AppendLog(requestID, stream, text string) {
+func (s *TaskStore) AppendLog(clientID, requestID, stream, text string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	t, ok := s.tasks[requestID]
 	if !ok || t.Status != StatusRunning {
+		return
+	}
+	if t.ClientID != clientID {
+		slog.Warn("dropping log for task owned by another worker",
+			"requestId", requestID, "owner", t.ClientID, "sender", clientID)
 		return
 	}
 	entry := LogEntry{Stream: stream, Text: text, Time: time.Now()}
@@ -94,16 +100,16 @@ func (s *TaskStore) AppendLog(requestID, stream, text string) {
 	s.publishLocked(requestID, Event{Type: "log", Stream: stream, Text: text, Time: entry.Time})
 }
 
-func (s *TaskStore) Complete(requestID string, exitCode int32, message string) {
+func (s *TaskStore) Complete(clientID, requestID string, exitCode int32, message string) {
 	status := StatusSucceeded
 	if exitCode != 0 {
 		status = StatusFailed
 	}
-	s.finish(requestID, status, &exitCode, message)
+	s.finish(clientID, requestID, status, &exitCode, message)
 }
 
-func (s *TaskStore) Fail(requestID, message string) {
-	s.finish(requestID, StatusError, nil, message)
+func (s *TaskStore) Fail(clientID, requestID, message string) {
+	s.finish(clientID, requestID, StatusError, nil, message)
 }
 
 func (s *TaskStore) FailRunningForClient(clientID string) {
@@ -117,16 +123,21 @@ func (s *TaskStore) FailRunningForClient(clientID string) {
 	s.mu.Unlock()
 
 	for _, id := range ids {
-		s.Fail(id, "worker disconnected")
+		s.Fail(clientID, id, "worker disconnected")
 	}
 }
 
-func (s *TaskStore) finish(requestID, status string, exitCode *int32, message string) {
+func (s *TaskStore) finish(clientID, requestID, status string, exitCode *int32, message string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	t, ok := s.tasks[requestID]
 	if !ok || t.Status != StatusRunning {
+		return
+	}
+	if t.ClientID != clientID {
+		slog.Warn("dropping result for task owned by another worker",
+			"requestId", requestID, "owner", t.ClientID, "sender", clientID)
 		return
 	}
 	now := time.Now()

@@ -100,14 +100,14 @@ func (hs *HubServer) Connect(stream pb.HubService_ConnectServer) error {
 				slog.Debug("heartbeat", "clientId", clientID)
 
 			case *pb.ClientMessage_Log:
-				hs.store.AppendLog(inMsg.RequestId, logStreamName(m.Log.GetStream()), m.Log.GetText())
+				hs.store.AppendLog(clientID, inMsg.RequestId, logStreamName(m.Log.GetStream()), m.Log.GetText())
 
 			case *pb.ClientMessage_Result:
-				hs.store.Complete(inMsg.RequestId, m.Result.GetExitCode(), m.Result.GetMessage())
+				hs.store.Complete(clientID, inMsg.RequestId, m.Result.GetExitCode(), m.Result.GetMessage())
 
 			case *pb.ClientMessage_ErrorMessage:
 				slog.Warn("task failed on worker", "clientId", clientID, "requestId", inMsg.RequestId, "error", m.ErrorMessage)
-				hs.store.Fail(inMsg.RequestId, m.ErrorMessage)
+				hs.store.Fail(clientID, inMsg.RequestId, m.ErrorMessage)
 
 			default:
 				slog.Warn("unknown message type", "clientId", clientID)

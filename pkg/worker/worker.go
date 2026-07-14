@@ -246,11 +246,11 @@ func (w *Worker) dispatch(ctx context.Context, msg *pb.ServerMessage) {
 
 	result, err := handler(ctx, task)
 
-	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		w.sendError(msg.RequestId, fmt.Sprintf("task timed out after %ds", msg.TimeoutSeconds))
-		return
-	}
 	if err != nil {
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			w.sendError(msg.RequestId, fmt.Sprintf("task timed out after %ds", msg.TimeoutSeconds))
+			return
+		}
 		w.sendError(msg.RequestId, err.Error())
 		return
 	}

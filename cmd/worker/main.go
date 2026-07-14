@@ -69,6 +69,10 @@ func runCommand(ctx context.Context, t *worker.Task, cmd *exec.Cmd) (worker.Resu
 	wg.Wait()
 	waitErr := cmd.Wait()
 
+	if ctx.Err() != nil {
+		return worker.Result{}, ctx.Err()
+	}
+
 	result := worker.Result{ExitCode: int32(cmd.ProcessState.ExitCode())}
 	if waitErr != nil {
 		result.Message = waitErr.Error()

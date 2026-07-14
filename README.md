@@ -50,7 +50,7 @@ Workers dial **out** to the hub and hold one bidirectional gRPC stream: the hub 
 - **Live output** — stdout/stderr stream to the caller line by line, tagged and timestamped
 - **Worker SDK** — write a custom worker in ~20 lines of Go; reconnect, heartbeats, timeouts and panics are handled for you
 - **Web panel** — workers, task history, live logs, one-click task launch
-- **Single shared-token auth** for both gRPC and HTTP, TLS everywhere
+- **Single shared-token auth** for both gRPC and HTTP, TLS everywhere; the hub enforces task ownership, so one worker can't report into another worker's task
 - **Task timeouts** enforced on the worker, protocol versioning in the handshake
 - **One static binary** per component; deploy with docker compose or plain systemd
 
@@ -203,6 +203,20 @@ web/             static web panel (no build step)
 ```
 
 `pkg/worker` and `proto` are the public, versioned API. Everything under `internal/` may change freely.
+
+## Development
+
+```bash
+go test -race ./...   # concurrency-heavy code (task store, SDK dispatch) is covered under the race detector
+go vet ./...
+```
+
+After changing `proto/hub.proto`, regenerate the bindings (needs `protoc` with the Go plugins):
+
+```bash
+protoc --go_out=. --go_opt=paths=source_relative \
+       --go-grpc_out=. --go-grpc_opt=paths=source_relative proto/hub.proto
+```
 
 ## Protocol
 
