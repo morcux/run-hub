@@ -1,0 +1,47 @@
+syntax = "proto3";
+option go_package = "github.com/morcux/run-hub/proto;proto";
+
+service HubService {
+    rpc Connect(stream ClientMessage) returns (stream ServerMessage) {}
+}
+
+message ServerMessage {
+    string request_id = 1;
+    string action = 2;
+    string payload = 3;
+    // How long the worker may run the task before killing it. 0 = no limit.
+    int64 timeout_seconds = 4;
+}
+
+// Hello must be the first message a worker sends. The hub rejects
+// incompatible protocol versions instead of failing in odd ways later.
+message Hello {
+    uint32 protocol_version = 1;
+}
+
+message LogLine {
+    enum Stream {
+        STDOUT = 0;
+        STDERR = 1;
+    }
+    Stream stream = 1;
+    string text = 2;
+}
+
+message TaskResult {
+    int32 exit_code = 1;
+    string message = 2;
+}
+
+message ClientMessage {
+    string client_id = 1;
+    string request_id = 2;
+
+    oneof message_type {
+        bool heartbeat = 3;
+        LogLine log = 4;
+        TaskResult result = 5;
+        string error_message = 6;
+        Hello hello = 7;
+    }
+}

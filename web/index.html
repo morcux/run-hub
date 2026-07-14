@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>run-hub</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">⚡ <strong>run-hub</strong></div>
+    <form id="settings-form" class="settings">
+      <input id="hub-url" type="url" placeholder="https://hub:8080" spellcheck="false" autocomplete="off">
+      <input id="hub-token" type="password" placeholder="token" spellcheck="false" autocomplete="off">
+      <button type="submit">Connect</button>
+      <span id="conn-status" class="status-dot" title="disconnected"></span>
+    </form>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>Workers <span id="worker-count" class="count"></span></h2>
+        <ul id="workers" class="worker-list">
+          <li class="empty">Not connected</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>New task</h2>
+        <form id="run-form" class="run-form">
+          <label>Worker
+            <select id="run-client" required></select>
+          </label>
+          <label>Action
+            <input id="run-action" value="run" required spellcheck="false">
+          </label>
+          <label>Payload
+            <textarea id="run-payload" rows="3" placeholder="echo hello" spellcheck="false"></textarea>
+          </label>
+          <label>Timeout, sec
+            <input id="run-timeout" type="number" min="1" value="300">
+          </label>
+          <button type="submit">Run ▶</button>
+        </form>
+      </section>
+    </aside>
+
+    <section class="content">
+      <section class="panel">
+        <h2>Tasks <span id="task-count" class="count"></span></h2>
+        <div class="table-wrap">
+          <table class="tasks">
+            <thead>
+              <tr><th>Status</th><th>ID</th><th>Worker</th><th>Action</th><th>Exit</th><th>Started</th><th>Duration</th></tr>
+            </thead>
+            <tbody id="tasks"><tr><td colspan="7" class="empty">Not connected</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="detail" class="panel detail hidden">
+        <div class="detail-head">
+          <h2 id="detail-title">Task</h2>
+          <button id="detail-close" class="ghost" title="close">✕</button>
+        </div>
+        <div id="detail-meta" class="detail-meta"></div>
+        <pre id="detail-logs" class="logs"></pre>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

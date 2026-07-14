@@ -1,0 +1,14 @@
+# Every value can be overridden by environment variables:
+#   HUB_GRPC_ADDR, HUB_HTTP_ADDR, HUB_TLS_CERT, HUB_TLS_KEY,
+#   HUB_TOKEN, HUB_TOKEN_FILE
+
+grpc_addr: ":50051"   # workers connect here (gRPC)
+http_addr: ":8080"    # HTTP API for triggering tasks
+
+tls:
+  cert: ""            # path to certificate; empty disables TLS (dev only)
+  key: ""
+
+auth:
+  token: ""           # shared secret; prefer token_file or HUB_TOKEN env
+  token_file: ""      # e.g. /run/secrets/hub_token

@@ -1,0 +1,26 @@
+services:
+  hub:
+    build:
+      context: .
+      target: hub
+    ports:
+      - "50051:50051"
+      - "8080:8080"
+    environment:
+      HUB_TOKEN: ${HUB_TOKEN:?set HUB_TOKEN in .env or the shell}
+    # To use a YAML config and TLS instead, mount them and add:
+    #   command: ["-config", "/etc/run-hub/hub.yaml"]
+    # volumes:
+    #   - ./hub.yaml:/etc/run-hub/hub.yaml:ro
+    #   - ./certs:/etc/run-hub/certs:ro
+
+  worker:
+    build:
+      context: .
+      target: worker
+    environment:
+      HUB_TOKEN: ${HUB_TOKEN:?set HUB_TOKEN in .env or the shell}
+      HUB_MASTER_ADDR: hub:50051
+      HUB_CLIENT_ID: worker-1
+    depends_on:
+      - hub

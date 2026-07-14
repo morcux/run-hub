@@ -1,0 +1,18 @@
+# Binaries
+/hub
+/worker
+/bin/
+/dist/
+
+# Local config and secrets — hub.example.yaml is the committed template
+hub.yaml
+.env
+*.pem
+*.key
+*.crt
+token.txt
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
